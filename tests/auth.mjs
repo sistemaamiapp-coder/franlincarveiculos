@@ -116,6 +116,33 @@ test('auth: sessão inválida é descartada e erro é apresentado', async () => 
   await assert.rejects(() => client.signIn('oficina@example.com', 'senha-errada'), /Credenciais inválidas/);
 });
 
+test('auth: nuvem pausada é indicada como indisponibilidade do projeto, não como falta de internet', async () => {
+  const client = new SupabaseClient(config, {
+    localStorage: new MemoryStorage(),
+    sessionStorage: new MemoryStorage(),
+    isOnline: () => true,
+    fetchImpl: async () => { throw new TypeError('Failed to fetch'); }
+  });
+  await assert.rejects(() => client.signIn('oficina@example.com', 'senha-segura'), (error) => {
+    assert.match(error.message, /A nuvem do Supabase não respondeu/);
+    assert.match(error.message, /pausado/);
+    assert.match(error.message, /Resume project/);
+    assert.match(error.message, /Projeto de currículo/);
+    assert.doesNotMatch(error.message, /Verifique a internet/);
+    return true;
+  });
+});
+
+test('auth: dispositivo sem internet recebe a orientação sobre a conexão', async () => {
+  const client = new SupabaseClient(config, {
+    localStorage: new MemoryStorage(),
+    sessionStorage: new MemoryStorage(),
+    isOnline: () => false,
+    fetchImpl: async () => { throw new TypeError('Failed to fetch'); }
+  });
+  await assert.rejects(() => client.signIn('oficina@example.com', 'senha-segura'), /Sem internet neste dispositivo/);
+});
+
 test('auth: configuração exige HTTPS e chave pública', async () => {
   globalThis.FCV_CONFIG = { supabaseUrl: 'http://inseguro.example', supabaseAnonKey: 'chave' };
   assert.equal(await loadConfig(), null);

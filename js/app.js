@@ -8,7 +8,7 @@ import {
   vehicleTitle, fileStamp, nowISO, round2, isInMonth
 } from './util.js';
 
-const APP_VERSION = '1.4.3';
+const APP_VERSION = '1.4.4';
 const root = document.getElementById('app');
 
 const viewState = {
@@ -2779,7 +2779,17 @@ document.addEventListener('visibilitychange', () => {
 
 async function bootstrap() {
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('./sw.js').catch((error) => console.warn('Não foi possível ativar o uso offline.', error));
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then((registration) => registration.update())
+      .catch((error) => console.warn('Não foi possível atualizar o uso offline.', error));
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) {
+        hadController = true;
+        return;
+      }
+      location.reload();
+    });
   }
   try {
     const config = await loadConfig();

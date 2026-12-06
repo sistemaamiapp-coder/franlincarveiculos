@@ -45,6 +45,7 @@ export class SupabaseClient {
     this.fetchImpl = options.fetchImpl || globalThis.fetch.bind(globalThis);
     this.sessionStorage = options.sessionStorage || globalThis.sessionStorage;
     this.localStorage = options.localStorage || globalThis.localStorage;
+    this.isOnline = options.isOnline ?? (() => globalThis.navigator?.onLine !== false);
     this.session = null;
     this.refreshPromise = null;
   }
@@ -88,6 +89,11 @@ export class SupabaseClient {
     this.localStorage?.removeItem(SESSION_KEY);
   }
 
+  networkFailureMessage() {
+    if (!this.isOnline()) return 'Sem internet neste dispositivo. Verifique a conexão e tente novamente.';
+    return 'A nuvem do Supabase não respondeu. A causa mais comum é o projeto pausado por falta de uso: abra o painel do Supabase e clique em "Resume project" (em português aparece como "Projeto de currículo"). A URL, as chaves e os dados são preservados.';
+  }
+
   async request(path, options = {}, retry = true) {
     const headers = new Headers(options.headers || {});
     headers.set('apikey', this.config.supabaseAnonKey);
@@ -97,7 +103,7 @@ export class SupabaseClient {
     try {
       response = await this.fetchImpl(`${this.config.supabaseUrl}${path}`, { ...options, headers });
     } catch {
-      throw new Error('Sem conexão com a nuvem. Verifique a internet e tente novamente.');
+      throw new Error(this.networkFailureMessage());
     }
     const text = await response.text();
     let payload = null;

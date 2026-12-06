@@ -1,6 +1,6 @@
 # Manual do Franlin Car Veículos
 
-Bem-vindo ao manual do **Franlin Car Veículos**, versão **1.4.3**. O sistema organiza as **ordens de serviço**, chamadas de **O.S.**, e o **estoque da loja** de forma simples e direta.
+Bem-vindo ao manual do **Franlin Car Veículos**, versão **1.4.4**. O sistema organiza as **ordens de serviço**, chamadas de **O.S.**, e o **estoque da loja** de forma simples e direta.
 
 Os dados da conta ficam salvos na nuvem e também em cache no dispositivo. Com internet, as alterações aparecem nos outros computadores que usam a mesma conta. Contas diferentes têm dados separados.
 
@@ -80,7 +80,12 @@ Para conferir manualmente, abra **Ajuda e manual** e clique em **Sincronizar ago
 
 Depois que o sistema já foi carregado, é possível consultar e alterar dados sem internet. As alterações ficam pendentes e são enviadas quando a conexão voltar, mesmo depois de fechar e reabrir o navegador. Não apague os dados do site nem use a limpeza de dados de navegação enquanto houver alterações pendentes.
 
-Com internet, o sistema verifica se há arquivos novos antes de usar a cópia offline. Isso mantém a marca, o menu e as demais telas atualizados sem apagar os dados da conta.
+Com internet, o sistema verifica se há arquivos novos antes de usar a cópia offline e recarrega a página sozinho quando a versão nova assume o controle. Isso mantém a marca, o menu e as demais telas atualizados sem apagar os dados da conta.
+
+Duas mensagens de falha têm significados diferentes:
+
+- **Sem internet neste dispositivo:** o computador ou celular está sem conexão. As alterações continuam guardadas no dispositivo.
+- **A nuvem do Supabase não respondeu:** há internet no dispositivo, mas o projeto do Supabase está pausado ou indisponível. Veja **A nuvem não responde** em **Solução de problemas**.
 
 ### Como resolver um conflito
 
@@ -299,7 +304,7 @@ O documento impresso usa fundo branco, mesmo com o tema claro do sistema. Para i
 - Não coloque senhas, tokens ou dados pessoais em links, mensagens ou arquivos do projeto.
 - Os dados são separados por conta e dispositivo, com proteção de acesso no servidor.
 - O cache local permite consultar dados já carregados e continuar trabalhando offline.
-- O service worker guarda somente os arquivos estáticos do sistema; não guarda respostas da nuvem.
+- O service worker guarda somente os arquivos estáticos do sistema; não guarda respostas da nuvem. Com internet, ele procura arquivos novos antes de usar qualquer cópia offline.
 - Alterações concorrentes são bloqueadas até que você escolha explicitamente qual versão manter.
 - Cliente e veículo são opcionais; cadastre-os somente quando quiser reutilizar informações.
 - Excluir um cliente ou veículo vinculado não apaga as O.S. anteriores, porque cada ordem guarda os dados usados no atendimento.
@@ -340,7 +345,19 @@ Cada número é único. Altere o número na revisão para um valor ainda não us
 
 ### A marca ou o menu aparecem com aparência antiga
 
-Atualize a página com internet. O sistema busca os arquivos mais recentes antes de usar o cache offline. Se a aparência antiga continuar, pressione **Ctrl+F5** no Windows ou **Command+Shift+R** no Mac.
+Atualize a página com internet. O sistema busca os arquivos mais recentes antes de usar o cache offline e recarrega sozinho quando a versão nova assume o controle; a primeira abertura pode mostrar a tela antiga por alguns segundos. Se a aparência antiga continuar, pressione **Ctrl+F5** no Windows ou **Command+Shift+R** no Mac. No celular, feche todas as abas do sistema e abra novamente.
+
+### A nuvem não responde
+
+Se aparecer **A nuvem do Supabase não respondeu**, o dispositivo tem internet, mas o projeto do Supabase está pausado. Os projetos do plano gratuito pausam depois de cerca de sete dias sem uso.
+
+1. Abra o painel do Supabase e entre no projeto da oficina.
+2. Clique em **Resume project**. Em português o botão aparece como **Projeto de currículo**, ao lado de **Atualizar para Pro**. Não mude para Pro para resolver a pausa.
+3. Aguarde o projeto voltar a ficar online e abra o sistema de novo.
+
+A reativação mantém o mesmo endereço, as mesmas chaves e todos os dados. Nenhuma configuração precisa ser refeita.
+
+Enquanto a nuvem estiver pausada, o sistema continua funcionando neste dispositivo e guarda as alterações para enviar quando a nuvem voltar. Para evitar nova pausa, abra o sistema com login ao menos uma vez por semana.
 
 ### Os dados não aparecem em outro computador
 
@@ -348,7 +365,8 @@ Atualize a página com internet. O sistema busca os arquivos mais recentes antes
 2. Confira o selo de sincronização.
 3. Abra **Ajuda e manual** e clique em **Sincronizar agora**.
 4. Se estiver offline, reconecte-se à internet e aguarde o envio das alterações.
-5. Se aparecer conflito, escolha a versão correta na tela exibida.
+5. Se aparecer **A nuvem do Supabase não respondeu**, reative o projeto conforme **A nuvem não responde**.
+6. Se aparecer conflito, escolha a versão correta na tela exibida.
 
 ### A sessão expirou
 
@@ -392,4 +410,4 @@ O manual deve acompanhar o aplicativo. Toda mudança funcional, de interface ou 
 
 ---
 
-Franlin Car Veículos · Manual do usuário · Versão 1.4.3
+Franlin Car Veículos · Manual do usuário · Versão 1.4.4

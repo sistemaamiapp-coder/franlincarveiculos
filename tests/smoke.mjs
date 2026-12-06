@@ -287,6 +287,16 @@ test('interface: tema claro azul e branco e versões sincronizadas', () => {
   assert.ok(readme.includes(`versão atual é **${pkg.version}**`));
 });
 
+test('manual: documenta pausa da nuvem e a recarga automática do shell', () => {
+  const manual = readFileSync(new URL('../MANUAL.md', import.meta.url), 'utf8');
+  assert.match(manual, /### A nuvem não responde/);
+  assert.match(manual, /A nuvem do Supabase não respondeu/);
+  assert.match(manual, /Sem internet neste dispositivo/);
+  assert.match(manual, /Resume project/);
+  assert.match(manual, /Projeto de currículo/);
+  assert.match(manual, /recarrega sozinho quando a versão nova assume o controle/);
+});
+
 test('interface: marca do login fica visível e não oferece sessão temporária', () => {
   const login = UI.authView({ mode: 'login' });
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');

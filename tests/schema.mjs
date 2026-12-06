@@ -87,6 +87,16 @@ test('service worker: usa arquivos atuais com internet e cache somente offline',
   assert.equal(await (await responsePromise).text(), 'arquivo-antigo');
 });
 
+test('service worker: registro procura arquivos novos e troca a interface que estava em cache', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /register\('\.\/sw\.js', \{ updateViaCache: 'none' \}\)/);
+  assert.match(app, /\.then\(\(registration\) => registration\.update\(\)\)/);
+  assert.match(app, /navigator\.serviceWorker\.addEventListener\('controllerchange'/);
+  assert.match(app, /let hadController = Boolean\(navigator\.serviceWorker\.controller\)/);
+  assert.match(app, /if \(!hadController\)/);
+  assert.match(app, /location\.reload\(\);/);
+});
+
 test('interface: CSP e service worker não autorizam scripts inseguros nem cache da nuvem', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
