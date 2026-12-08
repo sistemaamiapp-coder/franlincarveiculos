@@ -295,6 +295,8 @@ test('manual: documenta pausa da nuvem e a recarga automática do shell', () => 
   assert.match(manual, /Resume project/);
   assert.match(manual, /Projeto de currículo/);
   assert.match(manual, /recarrega sozinho quando a versão nova assume o controle/);
+  assert.match(manual, /rotina diária no GitHub Actions/);
+  assert.match(manual, /aguarde cerca de cinco minutos/i);
 });
 
 test('interface: marca do login fica visível e não oferece sessão temporária', () => {
@@ -338,6 +340,20 @@ test('publicação: Vercel copia somente o shell e gera a configuração públic
     else process.env.SUPABASE_ANON_KEY = previousKey;
     rmSync(new URL('../.vercel/output/', import.meta.url), { recursive: true, force: true });
   }
+});
+
+test('publicação: rotina diária registra atividade no banco sem expor a chave', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /schedule:\n\s*- cron: '\d+ \d+ \* \* \*'/);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /\n  keep-alive:\n\s+if: github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'/);
+  assert.match(workflow, /\/rest\/v1\/fcv_workspaces\?select=owner_id/);
+  assert.match(workflow, /200\|400\|401\|403/);
+  assert.match(workflow, /\n  test:\n\s+if: github\.event_name == 'push' \|\| github\.event_name == 'pull_request'/);
+  const thirdParty = [...workflow.matchAll(/^\s*uses:\s*(\S+)$/gm)].map((m) => m[1]).filter((u) => !u.startsWith('actions/'));
+  assert.deepEqual(thirdParty, []);
+  assert.doesNotMatch(workflow, /echo[^\n]*\$\{\{\s*secrets\./);
+  assert.doesNotMatch(workflow, /echo[^\n]*\$\{SUPABASE_ANON_KEY\}/);
 });
 
 test('util: normalização e validação de WhatsApp', () => {

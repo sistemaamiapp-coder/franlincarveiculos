@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fcv-shell-v1.4.4';
+const CACHE_NAME = 'fcv-shell-v1.4.5';
 const SHELL_FILES = [
   './',
   './index.html',

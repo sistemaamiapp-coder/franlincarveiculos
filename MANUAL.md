@@ -1,6 +1,6 @@
 # Manual do Franlin Car Veículos
 
-Bem-vindo ao manual do **Franlin Car Veículos**, versão **1.4.4**. O sistema organiza as **ordens de serviço**, chamadas de **O.S.**, e o **estoque da loja** de forma simples e direta.
+Bem-vindo ao manual do **Franlin Car Veículos**, versão **1.4.5**. O sistema organiza as **ordens de serviço**, chamadas de **O.S.**, e o **estoque da loja** de forma simples e direta.
 
 Os dados da conta ficam salvos na nuvem e também em cache no dispositivo. Com internet, as alterações aparecem nos outros computadores que usam a mesma conta. Contas diferentes têm dados separados.
 
@@ -357,7 +357,11 @@ Se aparecer **A nuvem do Supabase não respondeu**, o dispositivo tem internet, 
 
 A reativação mantém o mesmo endereço, as mesmas chaves e todos os dados. Nenhuma configuração precisa ser refeita.
 
-Enquanto a nuvem estiver pausada, o sistema continua funcionando neste dispositivo e guarda as alterações para enviar quando a nuvem voltar. Para evitar nova pausa, abra o sistema com login ao menos uma vez por semana.
+Logo depois de clicar em **Resume project**, o sistema ainda pode mostrar falha por alguns minutos, porque o projeto termina de subir em etapas. Aguarde cerca de cinco minutos e use **Tentar novamente**.
+
+Enquanto a nuvem estiver pausada, o sistema continua funcionando neste dispositivo e guarda as alterações para enviar quando a nuvem voltar.
+
+Para evitar a pausa, o projeto tem uma rotina diária no GitHub Actions que faz uma consulta ao banco e registra atividade. Essa rotina deixa de ser agendada se o repositório ficar 60 dias sem nenhum envio; nesse caso, faça um novo envio ou execute a rotina manualmente. Abrir o sistema com login ao menos uma vez por semana também mantém o projeto ativo.
 
 ### Os dados não aparecem em outro computador
 
@@ -410,4 +414,4 @@ O manual deve acompanhar o aplicativo. Toda mudança funcional, de interface ou 
 
 ---
 
-Franlin Car Veículos · Manual do usuário · Versão 1.4.4
+Franlin Car Veículos · Manual do usuário · Versão 1.4.5

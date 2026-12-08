@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,6 +16,7 @@ permissions:
 
 jobs:
   test:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout do repositório
@@ -109,3 +113,35 @@ jobs:
       - name: Publicar no GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  keep-alive:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+    steps:
+      - name: Consultar o banco para impedir a pausa do projeto
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SUPABASE_URL:-}" || -z "${SUPABASE_ANON_KEY:-}" ]]; then
+            echo "::error::Secrets SUPABASE_URL e SUPABASE_ANON_KEY não configurados neste repositório."
+            exit 1
+          fi
+          if ! status=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "${SUPABASE_URL}/rest/v1/fcv_workspaces?select=owner_id&limit=1" -H "apikey: ${SUPABASE_ANON_KEY}"); then
+            echo "::error::O endereço do projeto não respondeu. O projeto está pausado: clique em Resume project no painel do Supabase."
+            exit 1
+          fi
+          echo "resposta=${status}"
+          case "${status}" in
+            200|400|401|403)
+              echo "A consulta chegou ao banco e registrou atividade no projeto."
+              ;;
+            *)
+              echo "::error::A nuvem respondeu com status ${status}. Confira o estado do projeto no painel do Supabase."
+              exit 1
+              ;;
+          esac
